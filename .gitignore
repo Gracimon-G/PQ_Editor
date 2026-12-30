@@ -3,11 +3,14 @@ __pycache__/
 *.py[cod]
 *.class
 
-# PyInstaller build artifacts
+# PyInstaller build artifacts & packaged binaries
 build/
 dist/
+*.exe
+*.zip
+*.spec
 
-# Excel workbooks and temporary backup files
+# Excel workbooks and backup files
 *.xlsx
 *.xlsm
 *.xlsb
@@ -20,6 +23,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Internal documentation
+# Internal handover / scratch docs
 HANDOVER*.md
-

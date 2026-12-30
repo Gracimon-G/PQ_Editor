@@ -111,6 +111,12 @@
       border-bottom: 2px solid var(--primary-light);
       padding-bottom: 10px;
     }
+    .sub-heading {
+      color: var(--primary);
+      font-size: 1.12rem;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
 
     /* Bilingual Layout */
     .bi-block {
@@ -157,13 +163,14 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 18px 0;
-      font-size: 0.95rem;
+      margin: 14px 0 20px 0;
+      font-size: 0.94rem;
     }
     th, td {
-      padding: 12px 14px;
+      padding: 11px 13px;
       border: 1px solid var(--border);
       text-align: left;
+      vertical-align: top;
     }
     th {
       background-color: var(--primary-light);
@@ -171,6 +178,13 @@
       font-weight: 700;
     }
     tr:nth-child(even) { background-color: #FAFAFA; }
+    .sub-list {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+    .sub-list li {
+      margin-bottom: 4px;
+    }
 
     /* Key Shortcut tag */
     kbd {
@@ -180,10 +194,20 @@
       border-radius: 4px;
       padding: 2px 7px;
       font-family: monospace;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: #323130;
       box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+      white-space: nowrap;
+    }
+
+    code {
+      background: #F3F2F1;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 0.9em;
+      color: #0B5630;
     }
 
     /* Steps list */
@@ -229,9 +253,9 @@
     <h1>PQ Editor</h1>
     <div class="slogan">Unchained M Engine · Zero Locks, Zero Freezes</div>
     <div class="lang-switcher">
-      <button class="lang-btn active" onclick="setLanguage('both')">🌐 Bilingual / 双语</button>
-      <button class="lang-btn" onclick="setLanguage('en')">🇬🇧 English</button>
-      <button class="lang-btn" onclick="setLanguage('cn')">🇨🇳 中文</button>
+      <button class="lang-btn active" onclick="setLanguage('both', this)">🌐 Bilingual / 双语</button>
+      <button class="lang-btn" onclick="setLanguage('en', this)">🇬🇧 English</button>
+      <button class="lang-btn" onclick="setLanguage('cn', this)">🇨🇳 中文</button>
     </div>
   </header>
 
@@ -247,8 +271,8 @@
 
       <div class="alert alert-tip">
         <div>
-          <div class="en"><strong>Why use PQ Editor?</strong> When editing M code inside Excel's native Power Query editor, Excel blocks all other workbook interactions, spins up heavy background processes, and frequently locks or freezes. PQ Editor allows instant, lightweight code editing, batch exports, visual lineage inspection, and safe atomic saves.</div>
-          <div class="cn" style="margin-top:4px;"><strong>为什么使用 PQ Editor？</strong> 在原生 Excel 的 Power Query 编辑器中编写代码时，Excel 会独占并锁定界面，导致其他表格无法操作甚至卡死冻结。PQ Editor 带来轻量毫秒级启动、无需打开 Excel、语法自动校验、依赖全景可视化与安全自动备份。</div>
+          <div class="en"><strong>Why use PQ Editor?</strong> When editing M code inside Excel's native Power Query editor, Excel blocks all other workbook interactions, spins up heavy background processes, and frequently locks or freezes. PQ Editor allows instant, lightweight code editing, isolated single-query focus, Markdown documentation export, visual lineage inspection, and safe atomic saves.</div>
+          <div class="cn" style="margin-top:4px;"><strong>为什么使用 PQ Editor？</strong> 在原生 Excel 的 Power Query 编辑器中编写代码时，Excel 会独占并锁定界面，导致其他表格无法操作甚至卡死冻结。PQ Editor 带来轻量毫秒级启动、无需打开 Excel、支持单查询隔离编辑、Markdown 文档导出、语法自动校验、依赖全景可视化与双重安全备份。</div>
         </div>
       </div>
     </div>
@@ -259,51 +283,241 @@
       <ol class="step-list">
         <li>
           <div class="bi-block">
-            <p class="en"><strong>Open a Workbook:</strong> Click <kbd>📂 Open…</kbd> to open any <code>.xlsx</code>, <code>.xlsm</code>, or <code>.xlsb</code> file. The status banner displays the file name and total queries loaded.</p>
-            <p class="cn"><strong>打开工作簿：</strong> 点击顶部工具栏的 <kbd>📂 Open…</kbd> 打开任意 <code>.xlsx</code>、<code>.xlsm</code>、<code>.xlsb</code> 文件。顶部徽标会立即显示当前加载的文件名与查询总数。</p>
+            <p class="en"><strong>Open a Workbook:</strong> Click <kbd>📂 Open ▾</kbd> → <kbd>Open Workbook…</kbd> (or choose from <kbd>Recent Files</kbd>) to open any <code>.xlsx</code>, <code>.xlsm</code>, or <code>.xlsb</code> file. The header badge displays the active file name, and the status bar shows line and query counts.</p>
+            <p class="cn"><strong>打开工作簿：</strong> 点击顶部工具栏的 <kbd>📂 Open ▾</kbd> → <kbd>Open Workbook…</kbd>（或从 <kbd>Recent Files</kbd> 最近文件列表中快选）打开任意 <code>.xlsx</code>、<code>.xlsm</code>、<code>.xlsb</code> 文件。顶部徽标会立即显示当前加载的文件名，底部状态栏显示总行数与查询总数。</p>
           </div>
         </li>
         <li>
           <div class="bi-block">
-            <p class="en"><strong>Navigate Queries:</strong> The left sidebar organizes all queries by their <strong>Query Groups (Folders)</strong> (e.g. <code>📁 Helper Query</code>, <code>📁 Other Queries</code>) and displays their real-time Excel destination:
+            <p class="en"><strong>Navigate Queries:</strong> The left sidebar organizes all queries by their <strong>Query Groups (Folders)</strong> — including nested folders (e.g. <code>📁 Helper Query</code>, <code>📁 Other Queries</code>) — and displays their real-time Excel destination:
               <br/>• 📊 <strong>Table: Sheet!Table</strong> — Loaded to a worksheet table.
               <br/>• 🔗 <strong>Connection Only</strong> — Retained in memory without populating sheets.
-              <br/>• 📈 <strong>Data Model / PivotTable</strong> — Loaded to the Power Pivot model.
-              <br/>Double-click or select any query in the sidebar to jump directly to its definition in the code editor.
+              <br/>• 📈 <strong>Data Model / PivotTable</strong> — Loaded to the Power Pivot model or a PivotTable.
+              <br/>Select any query in the sidebar to jump directly to it (or isolate it in Single Query view). Right-click any query for subgraph lineage, quick copy, or single-query export.
             </p>
-            <p class="cn"><strong>定位与切换查询：</strong> 左侧导航栏根据 Excel 中的<strong>查询组文件夹</strong>（如 <code>📁 Helper Query</code>、<code>📁 Other Queries</code>）自动树形分类，并显示精确的加载目标：
+            <p class="cn"><strong>定位与切换查询：</strong> 左侧导航栏根据 Excel 中的<strong>查询组文件夹</strong>（支持多级嵌套文件夹，如 <code>📁 Helper Query</code>、<code>📁 Other Queries</code>）自动树形分类，并显示精确的加载目标：
               <br/>• 📊 <strong>Table: 工作表!表名</strong> — 已加载至特定工作表表格。
               <br/>• 🔗 <strong>Connection Only</strong> — 仅创建连接，不落地工作表。
               <br/>• 📈 <strong>Data Model / PivotTable</strong> — 已加载至数据模型或数据透视表。
-              <br/>单击或双击任意查询，右侧代码区会立即平滑跳转并高亮该查询定义。
+              <br/>点击任意查询即可立即跳转高亮（或在单查询模式下聚焦编辑）；右键单击查询还可查看局部上下游血缘、快速复制或单独导出该查询。
             </p>
           </div>
         </li>
         <li>
           <div class="bi-block">
-            <p class="en"><strong>Edit & Validate:</strong> Edit M formulas with full syntax highlighting, synchronized line numbers, and live cursor position tracking <span style="white-space: nowrap;"><kbd>(Ln xx, Col xx)</kbd></span>.</p>
-            <p class="cn"><strong>代码编辑与校验：</strong> 在右侧编辑器中编辑 M 语言代码，享受完整的语法高亮、同步行号显示以及底部状态栏的实时光标行/列追踪 <span style="white-space: nowrap;"><kbd>(Ln xx, Col xx)</kbd></span>。</p>
+            <p class="en"><strong>Edit & Validate:</strong> Edit M formulas with single-pass syntax highlighting, synchronized line numbers, matching bracket highlight, font zoom, and live cursor position tracking <span style="white-space: nowrap;"><kbd>(Ln xx, Col xx)</kbd></span>.</p>
+            <p class="cn"><strong>代码编辑与校验：</strong> 在右侧编辑器中编辑 M 语言代码，享受高精单遍语法高亮、同步行号显示、成对括号高亮、字体滚轮缩放以及底部状态栏实时光标追踪 <span style="white-space: nowrap;"><kbd>(Ln xx, Col xx)</kbd></span>。</p>
           </div>
         </li>
         <li>
           <div class="bi-block">
-            <p class="en"><strong>Save Changes Safely:</strong> Click <kbd>💾 Save ▾</kbd> and choose <kbd>Save (in place)</kbd> or <kbd>Save As New File…</kbd>. An automatic <code>.bak</code> backup is created before overwriting.</p>
-            <p class="cn"><strong>安全保存：</strong> 点击 <kbd>💾 Save ▾</kbd> 下拉菜单选择 <kbd>Save (in place)</kbd> 或 <kbd>Save As New File…</kbd>。保存时系统会在同目录下自动生成 <code>.bak</code> 备份文件。</p>
+            <p class="en"><strong>Save Changes Safely:</strong> Click <kbd>💾 Save ▾</kbd> and choose <kbd>Save (in place)</kbd> or <kbd>Save As New File…</kbd>. PQ Editor automatically preserves both an untouched original snapshot (<code>.orig.bak</code>) and the latest pre-save backup (<code>.bak</code>).</p>
+            <p class="cn"><strong>安全保存：</strong> 点击 <kbd>💾 Save ▾</kbd> 下拉菜单选择 <kbd>Save (in place)</kbd> 或 <kbd>Save As New File…</kbd>。系统会自动保留首次修改前的原始快照（<code>.orig.bak</code>）以及每次保存前的最新备份（<code>.bak</code>）。</p>
           </div>
         </li>
       </ol>
     </div>
 
-    <!-- Section 3: Core Features Detailed -->
+    <!-- Section 3: Complete Menu Bar & Toolbar Reference -->
     <div class="card">
-      <div class="card-title">✨ 3. Key Features / 核心功能详解</div>
+      <div class="card-title">🧭 3. Menu Bar & Toolbar Guide / 菜单栏与按钮功能详解</div>
+      <div class="bi-block">
+        <p class="en">Below is a complete guide to every button, dropdown menu, toggle, and control across the PQ Editor interface.</p>
+        <p class="cn">以下详细介绍 PQ Editor 界面中<strong>顶部标题栏、主工具栏、编辑器控制栏、侧边栏与状态栏</strong>中每一个按钮及下拉菜单项的具体功能。</p>
+      </div>
 
-      <!-- Feature 3.1 -->
+      <!-- 3.1 Main Toolbar Buttons -->
+      <h3 class="sub-heading">3.1 Main Action Toolbar / 主菜单工具栏按钮</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Button / 按钮</th>
+            <th style="width: 38%;">Function (English)</th>
+            <th style="width: 38%;">功能详解 (中文)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><kbd>📂 Open ▾</kbd></td>
+            <td>
+              <strong>Open & Recent Workbooks Menu</strong>
+              <ul class="sub-list">
+                <li><kbd>Open Workbook…</kbd>: Browse and open any <code>.xlsx</code>, <code>.xlsm</code>, or <code>.xlsb</code> file.</li>
+                <li><kbd>Recent Files</kbd>: One-click access to the last 10 opened workbooks, plus <kbd>Clear Recent List</kbd>.</li>
+              </ul>
+            </td>
+            <td>
+              <strong>打开工作簿与历史记录</strong>
+              <ul class="sub-list">
+                <li><kbd>Open Workbook…</kbd>：浏览并打开本地 <code>.xlsx</code>、<code>.xlsm</code> 或 <code>.xlsb</code> 工作簿。</li>
+                <li><kbd>Recent Files</kbd>：快速打开最近使用过的 10 个工作簿，支持一键清空记录（<kbd>Clear Recent List</kbd>）。</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><kbd>💾 Save ▾</kbd></td>
+            <td>
+              <strong>Atomic Save, Backup Restore & Reload</strong>
+              <ul class="sub-list">
+                <li><kbd>Save (in place)</kbd> (<code>Ctrl+S</code>): Validates M syntax, updates backups, and atomically writes back to the active workbook.</li>
+                <li><kbd>Save As New File…</kbd>: Saves to a new file path and switches the active editor context to the newly saved file.</li>
+                <li><kbd>Restore Latest Backup (.bak)</kbd>: Reverts the workbook to the state right before the last save.</li>
+                <li><kbd>Restore Original Snapshot (.orig.bak)</kbd>: Reverts all the way back to the untouched original file before your very first edit.</li>
+                <li><kbd>Reload from Disk</kbd>: Discards unsaved changes and reloads the workbook from disk.</li>
+              </ul>
+            </td>
+            <td>
+              <strong>安全保存、备份恢复与重载</strong>
+              <ul class="sub-list">
+                <li><kbd>Save (in place)</kbd>（<code>Ctrl+S</code>）：先执行语法校验，自动留存备份并原子写回当前工作簿。</li>
+                <li><kbd>Save As New File…</kbd>：另存为新工作簿，并自动将当前编辑上下文切换为新文件（后续按 <code>Ctrl+S</code> 不会误覆盖旧文件）。</li>
+                <li><kbd>Restore Latest Backup (.bak)</kbd>：一键恢复至最近一次保存前的版本。</li>
+                <li><kbd>Restore Original Snapshot (.orig.bak)</kbd>：一键回退至首次修改前的最原始版本（该快照永不被二次保存覆盖）。</li>
+                <li><kbd>Reload from Disk</kbd>：放弃未保存的改动，从磁盘重新加载文件。</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><kbd>🔍 Find (Ctrl+F)</kbd></td>
+            <td>
+              <strong>Collapsible Find & Replace Bar</strong><br/>
+              Opens the search bar at the bottom of the editor (automatically fills your selected text). Includes:
+              <ul class="sub-list">
+                <li><kbd>Aa</kbd> Match Case, <kbd>Word</kbd> Whole Word, and <kbd>.*</kbd> Regular Expression options.</li>
+                <li><kbd>▲ Prev</kbd> / <kbd>▼ Next</kbd> to step through highlighted matches with live counter.</li>
+                <li><kbd>Replace</kbd> &amp; <kbd>Replace All</kbd> (grouped into a single Undo step while preserving scroll position).</li>
+              </ul>
+            </td>
+            <td>
+              <strong>查找与替换栏</strong><br/>
+              在代码区底部展开查找替换栏（自动填入当前选中的文本），支持：
+              <ul class="sub-list">
+                <li><kbd>Aa</kbd> 区分大小写、<kbd>Word</kbd> 全词匹配、<kbd>.*</kbd> 正则表达式匹配。</li>
+                <li><kbd>▲ Prev</kbd> / <kbd>▼ Next</kbd> 循环跳转匹配项并实时显示总数（如 <code>3 of 12</code>）。</li>
+                <li><kbd>Replace</kbd> 单处替换与 <kbd>Replace All</kbd> 全部替换（合并为单步撤销且保持光标与滚动位置）。</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><kbd>📊 Dependencies ▾</kbd></td>
+            <td>
+              <strong>Query Lineage & Join Graph Tools</strong>
+              <ul class="sub-list">
+                <li><kbd>Interactive Canvas View…</kbd>: Built-in pan &amp; zoom graph. Click a node to highlight its upstream (green/cyan) &amp; downstream (orange) edges; double-click to jump to code; includes <kbd>Fit</kbd> and <kbd>100%</kbd> buttons.</li>
+                <li><kbd>Web Graph in Browser…</kbd>: Opens a themed Mermaid.js diagram in your browser showing Join Kinds, Append (<code>Table.Combine</code>), and Key Fields.</li>
+                <li><kbd>Copy Mermaid Code</kbd>: Copies Mermaid syntax to clipboard.</li>
+                <li><kbd>Save Mermaid (.mmd)…</kbd>: Saves diagram syntax to a <code>.mmd</code> / <code>.md</code> / <code>.txt</code> file.</li>
+              </ul>
+            </td>
+            <td>
+              <strong>查询依赖关系与血缘图工具</strong>
+              <ul class="sub-list">
+                <li><kbd>Interactive Canvas View…</kbd>：打开内置可拖拽/滚轮缩放画布。单击节点高亮上下游链路，双击节点跳转代码，内置 <kbd>Fit</kbd>（适应窗口）与 <kbd>100%</kbd>（重置缩放）按钮。</li>
+                <li><kbd>Web Graph in Browser…</kbd>：在浏览器中打开适配当前深浅主题的 Mermaid 大图，完整标注 Join 类型、Append 合并与关联字段。</li>
+                <li><kbd>Copy Mermaid Code</kbd>：一键复制 Mermaid 流程图代码到剪贴板。</li>
+                <li><kbd>Save Mermaid (.mmd)…</kbd>：将血缘图代码保存为 <code>.mmd</code> / <code>.md</code> / <code>.txt</code> 文件。</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><kbd>📤 Export ▾</kbd></td>
+            <td>
+              <strong>Code & Markdown Documentation Export</strong>
+              <ul class="sub-list">
+                <li><kbd>Export Markdown Report (.md)…</kbd>: Generates a rich Markdown document with Queries Overview Table, embedded Mermaid lineage graph, and grouped <code>powerquery</code> code blocks.</li>
+                <li><kbd>Export Single File…</kbd>: Exports all queries into one file (<code>.m</code>, <code>.pq</code>, <code>.txt</code>, or <code>.md</code>).</li>
+                <li><kbd>Export Split (per query)…</kbd>: Writes one file per query into a chosen folder (choose <code>.pq</code>, <code>.m</code>, <code>.md</code>, or <code>.txt</code>).</li>
+              </ul>
+            </td>
+            <td>
+              <strong>多格式代码与 Markdown 文档导出</strong>
+              <ul class="sub-list">
+                <li><kbd>Export Markdown Report (.md)…</kbd>：一键导出完整的结构化 Markdown 技术文档（含查询总览表、内嵌 Mermaid 血缘图、按文件夹分组的 <code>powerquery</code> 代码块）。</li>
+                <li><kbd>Export Single File…</kbd>：合并导出全部查询至单个文件（支持 <code>.m</code>、<code>.pq</code>、<code>.txt</code>、<code>.md</code>）。</li>
+                <li><kbd>Export Split (per query)…</kbd>：按查询拆分为独立文件批量写入目录（支持 <code>.pq</code>、<code>.m</code>、<code>.md</code>、<code>.txt</code>）。</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><kbd>📚 Full Section1.m</kbd><br/>/<br/><kbd>📄 Single Query</kbd></td>
+            <td>
+              <strong>Editor View Mode Toggle</strong><br/>
+              Switches between viewing/editing the complete <code>Section1.m</code> script and isolating only the currently selected query. Edits made in Single Query mode are seamlessly merged back into <code>Section1.m</code> without affecting other queries.
+            </td>
+            <td>
+              <strong>编辑视图模式切换（全文 / 单查询隔离）</strong><br/>
+              一键在「完整 <code>Section1.m</code> 全文视图」与「单查询隔离聚焦视图」间切换。在单查询模式下可专注修改某一个查询，切换或保存时自动无损合并回完整脚本，避免误碰相邻查询。
+            </td>
+          </tr>
+          <tr>
+            <td><kbd>🔒 Read-Only</kbd></td>
+            <td>
+              <strong>Read-Only Audit Mode</strong><br/>
+              Locks the editor text and blocks in-place saving so you can safely inspect, copy, search, visualize, and export complex workbooks with zero risk of accidental edits.
+            </td>
+            <td>
+              <strong>只读审计模式开关</strong><br/>
+              勾选后锁定代码区编辑与就地保存，防止在排查或学习复杂工作簿时手滑改坏代码；同时仍允许复制、查找、查看血缘图、导出及另存为。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 3.2 Header, Editor Bar, Sidebar & Status Bar Controls -->
+      <h3 class="sub-heading">3.2 Header, Editor Controls & Sidebar Actions / 标题栏、编辑器控制与侧边栏操作</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Control / 控件</th>
+            <th style="width: 38%;">Function (English)</th>
+            <th style="width: 38%;">功能详解 (中文)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><kbd>🌙 Dark Mode</kbd><br/>/<br/><kbd>☀️ Light Mode</kbd></td>
+            <td>Located in the top-right header. Toggles between Office Light and VS Code Dark palettes across the editor, sidebar, dialogs, menus, and Web Graph. Preference is remembered automatically.</td>
+            <td>位于右上角标题栏。一键切换浅色（Office 风格）与深色（VS Code 风格）主题，全局同步编辑器、侧边栏、弹窗、菜单及浏览器血缘图配色，并自动记忆偏好。</td>
+          </tr>
+          <tr>
+            <td><strong>File Badge</strong><br/>(<code>No File Open</code>)</td>
+            <td>Displays the active workbook's file name in the top-right header. Updates automatically whenever you open a new workbook or use <kbd>Save As New File…</kbd>.</td>
+            <td>位于顶部标题栏最右侧，实时显示当前正在操作的工作簿文件名；在打开新文件或执行 <kbd>Save As New File…</kbd> 后自动刷新。</td>
+          </tr>
+          <tr>
+            <td><kbd>Wrap Text</kbd> &amp;<br/><kbd>Line Numbers</kbd></td>
+            <td>Located at the top-right of the code editor. <kbd>Wrap Text</kbd> toggles soft word-wrapping (auto-hiding the horizontal scrollbar); <kbd>Line Numbers</kbd> shows/hides the synced gutter margin.</td>
+            <td>位于代码编辑器右上角。<kbd>Wrap Text</kbd> 开关自动换行（开启时自动隐藏横向滚动条）；<kbd>Line Numbers</kbd> 控制左侧同步行号栏的显示与隐藏。</td>
+          </tr>
+          <tr>
+            <td><strong>Query Search +</strong> <kbd>✕</kbd></td>
+            <td>Located above the left sidebar tree. Filters displayed queries in real time by name; click <kbd>✕</kbd> to clear the filter immediately.</td>
+            <td>位于左侧侧边栏顶部。输入关键字实时筛选查询列表，点击右侧 <kbd>✕</kbd> 按钮一键清空搜索框。</td>
+          </tr>
+          <tr>
+            <td><strong>Sidebar Right-Click Menu</strong></td>
+            <td>Right-click any query in the sidebar tree to access:<br/>• <strong>Focus Lineage Subgraph</strong> (Canvas or Browser — shows only that query's ancestors &amp; descendants)<br/>• <strong>Copy Query M Code</strong><br/>• <strong>Export This Query…</strong> (<code>.pq</code> / <code>.m</code> / <code>.md</code> / <code>.txt</code>)</td>
+            <td>在左侧查询树中<strong>右键单击</strong>任意查询，可快捷执行：<br/>• <strong>Focus Lineage Subgraph</strong>（内置画布或浏览器中仅展示该查询的上下游局部血缘子图）<br/>• <strong>Copy Query M Code</strong>（复制该查询代码）<br/>• <strong>Export This Query…</strong>（单独导出为 <code>.pq</code> / <code>.m</code> / <code>.md</code> / <code>.txt</code>）</td>
+          </tr>
+          <tr>
+            <td><strong>Bottom Status Bar</strong></td>
+            <td>Displays live operation status, current editor font size (e.g. <code>10pt</code>), cursor position <span style="white-space: nowrap;"><kbd>(Ln xx, Col xx)</kbd></span> (updates on typing &amp; mouse click), and file state (<code>✓ Clean</code>, <code>● Modified</code>, or <code>🔒 Read-Only</code>).</td>
+            <td>底部状态栏从左到右依次显示：实时操作状态提示、当前字体字号（如 <code>10pt</code>）、光标坐标 <span style="white-space: nowrap;"><kbd>(Ln xx, Col xx)</kbd></span>（键盘移动与鼠标点击均实时更新）以及修改/锁定状态（<code>✓ Clean</code> / <code>● Modified</code> / <code>🔒 Read-Only</code>）。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 4: Core Features Detailed -->
+    <div class="card">
+      <div class="card-title">✨ 4. Key Features Deep Dive / 核心特性详解</div>
+
+      <!-- Feature 4.1 -->
       <div style="margin-bottom: 20px;">
-        <h3 style="color: var(--primary); margin-bottom: 8px;">3.1 Query Lineage & Dependency Graph / 依赖关系图</h3>
+        <h3 style="color: var(--primary); margin-bottom: 8px;">4.1 Query Lineage & Dependency Graph / 依赖关系图</h3>
         <div class="bi-block">
-          <p class="en">Click <kbd>📊 Dependencies ▾</kbd> to inspect how queries feed into each other:</p>
-          <p class="cn">点击工具栏 <kbd>📊 Dependencies ▾</kbd> 查看查询上下游数据流向：</p>
+          <p class="en">PQ Editor strips comments before analyzing query dependencies so commented-out joins never create ghost links. It detects direct references, <code>Table.NestedJoin</code> / <code>Table.Join</code> (including local step aliases), <code>Table.Combine</code> (Append), and <code>Table[Field]</code> accesses.</p>
+          <p class="cn">PQ Editor 在分析依赖前会自动剥离注释代码，杜绝已注释的 Join 产生“幽灵连线”。支持识别直接引用、<code>Table.NestedJoin</code> / <code>Table.Join</code>（含中间步骤别名追踪）、<code>Table.Combine</code>（追加合并）以及 <code>Table[Field]</code> 字段引用。</p>
         </div>
         <table>
           <thead>
@@ -316,70 +530,72 @@
           <tbody>
             <tr>
               <td><strong>Canvas View<br/>(内置画布)</strong></td>
-              <td>Interactive in-app canvas showing clean topological dataflow arrows. Supports mouse pan & drag, scroll zoom, and double-clicking nodes to jump to query code.</td>
-              <td>内置交互式画布，展现清爽高对比度的数据流向箭头，支持鼠标拖拽平移、滚轮缩放，双击节点可直接跳转到对应查询代码。</td>
+              <td>Interactive in-app canvas with topological layering. Supports click-to-highlight upstream/downstream paths, <kbd>Fit</kbd> / <kbd>100%</kbd> controls, mouse drag pan, scroll zoom, and double-clicking nodes to jump directly to query code.</td>
+              <td>内置交互式画布，按拓扑层级排布。支持单击节点高亮上下游链路、<kbd>Fit</kbd> / <kbd>100%</kbd> 视角控制、鼠标拖拽平移、滚轮缩放，双击节点直接跳转到对应查询代码。</td>
             </tr>
             <tr>
               <td><strong>🌐 Web Graph<br/>(浏览器大图)</strong></td>
-              <td>Launches an interactive browser visualization powered by Mermaid.js. Fully details <strong>Join Kinds</strong> (e.g. <code>LeftOuter</code>, <code>Inner</code>) and <strong>Key Matching Fields</strong> (e.g. <code>[Order]=[Order]</code>).</td>
-              <td>在浏览器中打开全屏可交互 Mermaid 关系图，完整展示表间<strong>连接类型</strong>（如 <code>LeftOuter</code>、<code>Inner</code>）及<strong>关联键字段</strong>（如 <code>[Order]=[Order]</code>）。</td>
+              <td>Launches a theme-matched Mermaid.js visualization in your browser detailing <strong>Join Kinds</strong> (e.g. <code>LeftOuter</code>, <code>Inner</code>), <strong>Append</strong>, and <strong>Key Matching Fields</strong>. Supports offline rendering if <code>assets/mermaid.min.js</code> is present locally.</td>
+              <td>在浏览器中打开与当前深浅色主题同步的 Mermaid 关系大图，完整展示<strong>连接类型</strong>（如 <code>LeftOuter</code>、<code>Inner</code>）、<strong>追加合并</strong>及<strong>关联键字段</strong>。若在本地 <code>assets/</code> 目录放置 <code>mermaid.min.js</code> 可实现完全离线渲染。</td>
             </tr>
             <tr>
-              <td><strong>Mermaid Markdown</strong></td>
-              <td>Copies or exports standard Mermaid code for documentation, GitHub, or Notion.</td>
-              <td>一键复制或导出标准 Mermaid 流程图代码，方便插入技术文档、Notion 或 Markdown。</td>
+              <td><strong>Focus Subgraph<br/>(局部血缘子图)</strong></td>
+              <td>Right-click any query in the sidebar to isolate only its transitive ancestors and descendants — ideal for large workbooks with dozens of queries.</td>
+              <td>在侧边栏右键任意查询即可单独提取其上游祖先与下游衍生子图，面对几十个查询的大型复杂工作簿也能一目了然。</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <!-- Feature 3.2 -->
+      <!-- Feature 4.2 -->
       <div style="margin-bottom: 20px;">
-        <h3 style="color: var(--primary); margin-bottom: 8px;">3.2 Pre-Save Syntax Validation / 保存前语法防护</h3>
+        <h3 style="color: var(--primary); margin-bottom: 8px;">4.2 Pre-Save Syntax Validation & Single-Pass Highlighting / 保存前语法防护与精准高亮</h3>
         <div class="bi-block">
-          <p class="en">Before writing back to the workbook, PQ Editor scans the M code for unbalanced brackets (<code>()</code>, <code>[]</code>, <code>{}</code>), unclosed strings (<code>"..."</code>), unclosed quoted identifiers (<code>#""</code>), and unmatched <code>let ... in</code> blocks. If syntax errors exist, it warns you before saving and positions the cursor directly at the problematic line.</p>
-          <p class="cn">在写入工作簿前，PQ Editor 会自动运行语法平衡检测器，排查未闭合的括号（<code>()</code>、<code>[]</code>、<code>{}</code>）、未闭合的字符串（<code>"..."</code>）、带引号标识符（<code>#""</code>）以及缺失的 <code>let ... in</code> 关键字块。若发现异常会提前弹窗预警，并自动将光标定位到错误所在行，杜绝损坏 Excel 模型的风险。</p>
+          <p class="en">• <strong>Single-Pass Lexer:</strong> Highlights comments, quoted identifiers (<code>#"..."</code>), strings, keywords, and numbers in one pass — URLs such as <code>"https://..."</code> inside strings never break syntax colors.<br/>• <strong>Pre-Save Validator:</strong> Before writing back to the workbook, checks balanced brackets (<code>()</code>, <code>[]</code>, <code>{}</code>), unclosed strings, quoted identifiers, and matched <code>let ... in</code> blocks (accurately ignoring field names like <code>[let]</code> or <code>[Value in Obj. Crcy]</code>). Alerts if query declaration names were renamed/added/removed.</p>
+          <p class="cn">• <strong>单遍联合词法高亮：</strong> 一次性解析注释、引号标识符（<code>#"..."</code>）、字符串、关键字与数字，字符串内的网址（如 <code>"https://..."</code>）绝不会被误高亮为注释。<br/>• <strong>保存前语法平衡检测：</strong> 写入前自动排查未闭合括号（<code>()</code>、<code>[]</code>、<code>{}</code>）、未闭合字符串、带引号标识符及 <code>let ... in</code> 匹配（智能忽略 <code>[let]</code>、<code>[Value in Obj. Crcy]</code> 等列名）；若检测到查询声明改名或增删也会提前温和提示。</p>
         </div>
       </div>
 
-      <!-- Feature 3.3 -->
+      <!-- Feature 4.3 -->
       <div style="margin-bottom: 20px;">
-        <h3 style="color: var(--primary); margin-bottom: 8px;">3.3 File Lock & Backup Protection / 文件锁保护与备份恢复</h3>
+        <h3 style="color: var(--primary); margin-bottom: 8px;">4.3 Dual Backup Protection & File Lock Detection / 双重备份与文件锁保护</h3>
         <div class="bi-block">
-          <p class="en">• <strong>Locked by Excel Detection:</strong> If the file is open in Microsoft Excel, Windows places an exclusive lock on it. PQ Editor detects this and provides a friendly popup advising you to close Excel or use <kbd>Save As New File…</kbd>.<br/>• <strong>1-Click Backup Restore:</strong> If you make an unwanted change, choose <kbd>💾 Save ▾</kbd> → <kbd>Restore Backup from .bak</kbd> to instantly revert the workbook to its previous state.</p>
-          <p class="cn">• <strong>Excel 文件占用智能提示：</strong> 当目标 Excel 文件正在被 Excel 运行时占用时，Windows 会拒绝写入。PQ Editor 会弹出友好中文/英文提示，指导您关闭 Excel 后重试或使用 <kbd>Save As New File…</kbd> 保存。<br/>• <strong>一键从备份恢复：</strong> 如代码修改有误，点击 <kbd>💾 Save ▾</kbd> → <kbd>Restore Backup from .bak</kbd>，即可一键将工作簿无损还原到上次修改前的初始状态。</p>
+          <p class="en">• <strong>Original Snapshot (<code>.orig.bak</code>) + Latest Backup (<code>.bak</code>):</strong> The first time you modify a workbook, PQ Editor creates an untouched <code>.orig.bak</code> snapshot that is never overwritten by subsequent saves, alongside a rolling <code>.bak</code> of the previous save. Both can be restored in one click from <kbd>💾 Save ▾</kbd>.<br/>• <strong>Locked by Excel Detection:</strong> If the workbook is currently open in Excel, Windows locks it against external writes. PQ Editor detects this cleanly and guides you to close Excel or use <kbd>Save As New File…</kbd>.</p>
+          <p class="cn">• <strong>初始快照（<code>.orig.bak</code>）+ 最新备份（<code>.bak</code>）：</strong> 首次修改工作簿时自动锁定留存一份永不被覆盖的 <code>.orig.bak</code> 原始快照，同时每次保存更新 <code>.bak</code> 最新备份。通过 <kbd>💾 Save ▾</kbd> 菜单均可一键还原。<br/>• <strong>Excel 文件占用智能提示：</strong> 当目标文件正在 Excel 中打开被系统锁定时，PQ Editor 会友好提示关闭 Excel 后重试，或直接选择 <kbd>Save As New File…</kbd> 保存为新文件。</p>
         </div>
       </div>
 
-      <!-- Feature 3.4 -->
+      <!-- Feature 4.4 -->
       <div style="margin-bottom: 20px;">
-        <h3 style="color: var(--primary); margin-bottom: 8px;">3.4 Multi-Extension Code Export / 多格式脚本导出</h3>
+        <h3 style="color: var(--primary); margin-bottom: 8px;">4.4 Multi-Format & Markdown (.md) Export / 多格式脚本与 Markdown 文档导出</h3>
         <div class="bi-block">
-          <p class="en">Under <kbd>📤 Export ▾</kbd>, you can export queries as:
-            <br/>• <strong>Single Combined File:</strong> Exports all queries into one file (choose <code>.pq</code>, <code>.m</code>, or <code>.txt</code>).
-            <br/>• <strong>Split per Query:</strong> Creates a folder containing individual <code>&lt;QueryName&gt;.pq</code> files for clean version control (Git).
+          <p class="en">Under <kbd>📤 Export ▾</kbd>, you can export your workbook's queries in three flexible ways:
+            <br/>• <strong>Markdown Report (<code>.md</code>):</strong> Generates a complete, GitHub/Notion/Obsidian-ready technical document containing a Queries Overview table (Group, Excel Destination, Upstream), an embedded <code>mermaid</code> dependency diagram, and all queries organized by folder in fenced <code>powerquery</code> code blocks.
+            <br/>• <strong>Single Combined File:</strong> Exports all queries into one <code>.m</code>, <code>.pq</code>, <code>.txt</code>, or <code>.md</code> file.
+            <br/>• <strong>Split per Query:</strong> Generates one individual file per query (<code>.pq</code>, <code>.m</code>, <code>.md</code>, or <code>.txt</code>) in a target folder for clean Git version control or wiki archiving.
           </p>
-          <p class="cn">通过 <kbd>📤 Export ▾</kbd> 下拉菜单，可灵活导出 M 代码：
-            <br/>• <strong>合并导出为单文件：</strong> 将所有查询合并保存为一个文件（自由选择 <code>.pq</code>、<code>.m</code> 或 <code>.txt</code> 扩展名）。
-            <br/>• <strong>拆分导出每个查询：</strong> 自动为每个查询生成独立的脚本文件（如 <code>Query1.pq</code>），非常适合 Git 版本控制与代码库归档。
+          <p class="cn">通过 <kbd>📤 Export ▾</kbd> 下拉菜单，支持三种灵活的导出方式：
+            <br/>• <strong>Markdown 文档报告（<code>.md</code>）：</strong> 一键生成适用于 GitHub、Notion、Obsidian 或 AI 辅助分析的完整 Markdown 说明书，内置查询总览表（所属分组、Excel 加载位置、上游依赖）、内嵌 <code>mermaid</code> 血缘流程图，以及按查询组分类的 <code>powerquery</code> 高亮代码块。
+            <br/>• <strong>合并导出为单文件：</strong> 将全部查询导出为单个 <code>.m</code>、<code>.pq</code>、<code>.txt</code> 或 <code>.md</code> 文件。
+            <br/>• <strong>拆分导出每个查询：</strong> 在目标文件夹中为每个查询生成独立文件（支持 <code>.pq</code>、<code>.m</code>、<code>.md</code> 或 <code>.txt</code>；选 <code>.md</code> 时自动附带分组、加载目标与上游依赖元数据），极适合 Git 版本管理与知识库归档。
           </p>
         </div>
       </div>
 
-      <!-- Feature 3.5 -->
+      <!-- Feature 4.5 -->
       <div>
-        <h3 style="color: var(--primary); margin-bottom: 8px;">3.5 Dark & Light Theme / 深色与浅色模式</h3>
+        <h3 style="color: var(--primary); margin-bottom: 8px;">4.5 Persistent Preferences & Drag-and-Drop / 偏好记忆与拖拽打开</h3>
         <div class="bi-block">
-          <p class="en">Click the <kbd>🌙 Dark Mode</kbd> / <kbd>☀️ Light Mode</kbd> toggle in the top-right header to switch themes. The dark theme adopts VS Code dark palette (<code>#1E1E1E</code> editor, syntax highlights, and dark search/find entries).</p>
-          <p class="cn">点击右上角的 <kbd>🌙 Dark Mode</kbd> / <kbd>☀️ Light Mode</kbd> 按钮可一键切换主题风格。深色主题采用专业 VS Code 调色板（<code>#1E1E1E</code> 背景、高对比度语法配色，输入框与搜索栏全面深色化适配）。</p>
+          <p class="en">PQ Editor automatically remembers your theme (Light/Dark), window size, font zoom size, wrap/line-number toggles, view mode, read-only setting, and recent files in <code>~/.pq_editor_config.json</code>. You can also launch a workbook directly via command line (<code>PQ_Editor.exe workbook.xlsb</code>) or Drag &amp; Drop (when optional <code>tkinterdnd2</code> is installed).</p>
+          <p class="cn">PQ Editor 会将您的深浅色主题、窗口大小、字体大小、自动换行、行号开关、编辑视图模式、只读状态与最近打开文件自动保存至 <code>~/.pq_editor_config.json</code>。此外还支持命令行/右键打开方式传入工作簿路径，以及拖拽文件直开（安装可选组件 <code>tkinterdnd2</code> 后自动生效）。</p>
         </div>
       </div>
 
     </div>
 
-    <!-- Section 4: Keyboard Shortcuts Reference -->
+    <!-- Section 5: Keyboard Shortcuts Reference -->
     <div class="card">
-      <div class="card-title">⌨️ 4. Keyboard Shortcuts / 快捷键大全</div>
+      <div class="card-title">⌨️ 5. Keyboard Shortcuts / 快捷键大全</div>
       <table>
         <thead>
           <tr>
@@ -391,28 +607,33 @@
         <tbody>
           <tr>
             <td><kbd>Ctrl</kbd> + <kbd>S</kbd></td>
-            <td>Save workbook in place (with automatic <code>.bak</code>)</td>
-            <td>直接保存工作簿（自动建立 <code>.bak</code> 备份）</td>
+            <td>Save workbook in place (with <code>.orig.bak</code> &amp; <code>.bak</code> protection)</td>
+            <td>直接保存工作簿（自动留存初始快照与最新备份）</td>
           </tr>
           <tr>
             <td><kbd>Ctrl</kbd> + <kbd>F</kbd></td>
-            <td>Open Find & Replace bar (focuses Find field)</td>
-            <td>打开查找与替换栏（光标定位至查找框）</td>
+            <td>Open Find &amp; Replace bar (focuses Find field, pre-fills selection)</td>
+            <td>打开查找与替换栏（聚焦查找框并自动填入选中内容）</td>
           </tr>
           <tr>
             <td><kbd>Ctrl</kbd> + <kbd>H</kbd></td>
-            <td>Open Find & Replace bar (focuses Replace field)</td>
-            <td>打开查找与替换栏（光标定位至替换框）</td>
+            <td>Open Find &amp; Replace bar (focuses Replace field)</td>
+            <td>打开查找与替换栏（光标直接定位至替换框）</td>
           </tr>
           <tr>
             <td><kbd>Ctrl</kbd> + <kbd>/</kbd></td>
-            <td>Toggle line comment (<code>//</code>) for current line or selection</td>
-            <td>快速注释 / 取消注释当前行或多行选中代码 (<code>//</code>)</td>
+            <td>Toggle line comment (<code>//</code>) for current line or selection (atomic Undo)</td>
+            <td>快速注释 / 取消注释当前行或多行选中代码（单步撤销）</td>
           </tr>
           <tr>
             <td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>/</kbd></td>
-            <td>Uncomment selected lines (strips leading <code>//</code>)</td>
-            <td>批量取消注释所选代码行（移除开头的 <code>//</code>）</td>
+            <td>Uncomment selected lines (strips leading <code>//</code>, keeps selection)</td>
+            <td>批量取消注释所选代码行（移除开头 <code>//</code> 并保持选区）</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd> + <kbd>Wheel</kbd> / <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></td>
+            <td>Zoom editor font size in / out / reset to <code>10pt</code></td>
+            <td>放大 / 缩小编辑器字体大小 / 重置为默认 <code>10pt</code></td>
           </tr>
           <tr>
             <td><kbd>Enter</kbd> <em>(in Find)</em></td>
@@ -426,7 +647,7 @@
           </tr>
           <tr>
             <td><kbd>Esc</kbd> <em>(in Find)</em></td>
-            <td>Close Find & Replace bar and return to editor</td>
+            <td>Close Find &amp; Replace bar and return to editor</td>
             <td>关闭查找替换栏并返回代码编辑器</td>
           </tr>
           <tr>
@@ -438,39 +659,51 @@
       </table>
     </div>
 
-    <!-- Section 5: FAQ & Troubleshooting -->
+    <!-- Section 6: FAQ & Troubleshooting -->
     <div class="card">
-      <div class="card-title">❓ 5. FAQ & Troubleshooting / 常见问题排查</div>
+      <div class="card-title">❓ 6. FAQ & Troubleshooting / 常见问题排查</div>
 
       <div class="bi-block" style="margin-bottom: 18px;">
         <h4 style="color: #D83B01; margin-bottom: 4px;">Q1: "Cannot save because file is locked by Excel"</h4>
         <p class="en"><strong>Cause:</strong> You have the same workbook open in Microsoft Excel. Windows locks open Excel files against external modification.<br/><strong>Solution:</strong> Either close the file in Excel and click Save again, or click <kbd>Save As New File…</kbd> to save your edited version under a new name.</p>
-        <p class="cn"><strong>原因：</strong> 您当前正在 Microsoft Excel 中打开着此工作簿，Windows 操作系统对打开的文件启用了独占写保护。<br/><strong>解决方案：</strong> 在 Excel 中关闭该表格后重新点击保存；或者选择工具栏中的 <kbd>Save As New File…</kbd> 保存为副本。</p>
+        <p class="cn"><strong>原因：</strong> 您当前正在 Microsoft Excel 中打开着此工作簿，Windows 操作系统对打开的文件启用了独占写保护。<br/><strong>解决方案：</strong> 在 Excel 中关闭该表格后重新点击保存；或者选择工具栏中的 <kbd>Save As New File…</kbd> 保存为新副本。</p>
       </div>
 
       <div class="bi-block" style="margin-bottom: 18px;">
-        <h4 style="color: #D83B01; margin-bottom: 4px;">Q2: What is the status indicator <span style="white-space: nowrap;"><kbd>(Ln xx, Col xx)</kbd></span>?</h4>
-        <p class="en"><strong>Answer:</strong> <code>Ln</code> is the current line number (row) of your cursor, and <code>Col</code> is the column offset (character position on that line). It updates live as you type or move the cursor.</p>
-        <p class="cn"><strong>解答：</strong> <code>Ln</code> 代表光标当前所在的行号，<code>Col</code> 代表当前行的字符列数位置。随着按键移动光标，数值实时动态更新。</p>
+        <h4 style="color: #D83B01; margin-bottom: 4px;">Q2: What is the difference between <code>.bak</code> and <code>.orig.bak</code>?</h4>
+        <p class="en"><strong>Answer:</strong> <code>.orig.bak</code> is captured once before your very first modification and is never overwritten by later saves, giving you a guaranteed safety net back to the original file. <code>.bak</code> always stores the state right before your most recent save.</p>
+        <p class="cn"><strong>解答：</strong> <code>.orig.bak</code> 是您在首次修改工作簿前生成的“原始快照”，后续反复保存都不会覆盖它，确保随时能退回最初始状态；<code>.bak</code> 则保存最近一次修改前的状态，方便回退上一步保存。</p>
+      </div>
+
+      <div class="bi-block" style="margin-bottom: 18px;">
+        <h4 style="color: #D83B01; margin-bottom: 4px;">Q3: What is the status indicator <span style="white-space: nowrap;"><kbd>(Ln xx, Col xx)</kbd></span>?</h4>
+        <p class="en"><strong>Answer:</strong> <code>Ln</code> is the current line number (row) of your cursor, and <code>Col</code> is the column offset (character position on that line). It updates live as you type or click anywhere in the editor.</p>
+        <p class="cn"><strong>解答：</strong> <code>Ln</code> 代表光标当前所在的行号，<code>Col</code> 代表当前行的字符列数位置。无论键盘移动还是鼠标点击，数值都会实时动态更新。</p>
+      </div>
+
+      <div class="bi-block" style="margin-bottom: 18px;">
+        <h4 style="color: #D83B01; margin-bottom: 4px;">Q4: Why does Web Graph show raw Mermaid code on an offline intranet PC?</h4>
+        <p class="en"><strong>Answer:</strong> By default, Web Graph loads Mermaid.js from CDN. In an air-gapped or restricted corporate network, you can either use the built-in <kbd>Interactive Canvas View…</kbd> (100% offline), or place a copy of <code>mermaid.min.js</code> into an <code>assets/</code> folder next to PQ Editor for full offline browser rendering.</p>
+        <p class="cn"><strong>解答：</strong> 浏览器大图默认通过 CDN 加载 Mermaid.js。在断网或严格内网环境中，可以直接使用 100% 离线可用的内置 <kbd>Interactive Canvas View…</kbd>，或在程序同级目录创建 <code>assets/mermaid.min.js</code> 实现浏览器大图离线渲染。</p>
       </div>
 
       <div class="bi-block">
-        <h4 style="color: #D83B01; margin-bottom: 4px;">Q3: Will editing M code via PQ Editor break existing Excel data?</h4>
-        <p class="en"><strong>Answer:</strong> No. PQ Editor strictly modifies only the M query formula package inside <code>customXml/</code> without altering worksheet cells, pivot caches, formulas, VBA code, or formatting. Furthermore, an automatic <code>.bak</code> copy is always created as a safety net.</p>
-        <p class="cn"><strong>解答：</strong> 不会。PQ Editor 仅精确重写 <code>customXml/</code> 目录下的 M 语言公式包，完全不会触碰工作表单元格、数据透视表缓存、单元格公式、VBA 代码或格式排版。且每次写入均有同名 <code>.bak</code> 文件兜底保障。</p>
+        <h4 style="color: #D83B01; margin-bottom: 4px;">Q5: Will editing M code via PQ Editor break existing Excel data?</h4>
+        <p class="en"><strong>Answer:</strong> No. PQ Editor strictly modifies only the M query formula package inside <code>customXml/</code> without altering worksheet cells, pivot caches, formulas, VBA code, or formatting. Furthermore, automatic <code>.orig.bak</code> and <code>.bak</code> copies are preserved as safety nets.</p>
+        <p class="cn"><strong>解答：</strong> 不会。PQ Editor 仅精确重写 <code>customXml/</code> 目录下的 M 语言公式包，完全不会触碰工作表单元格、数据透视表缓存、单元格公式、VBA 代码或格式排版。且每次写入均有 <code>.orig.bak</code> 与 <code>.bak</code> 双重备份兜底保障。</p>
       </div>
     </div>
 
   </div>
 
   <footer>
-    <p>PQ Editor · Unchained M Engine · Documentation © 2026</p>
+    <p>PQ Editor v2.0 · Unchained M Engine · Documentation © 2026</p>
   </footer>
 
   <script>
-    function setLanguage(lang) {
+    function setLanguage(lang, btn) {
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
+      if (btn) btn.classList.add('active');
       document.body.classList.remove('show-en-only', 'show-cn-only');
       if (lang === 'en') {
         document.body.classList.add('show-en-only');
